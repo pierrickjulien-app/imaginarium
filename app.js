@@ -15,7 +15,7 @@ function modal(title,content){
  sheet.innerHTML=`<div class="bar"><h2>${esc(title)}</h2><button aria-label="Fermer" onclick="sheet.close()">${ic('close')}</button></div><div class="inner stack">${content}</div>`;
  if(!sheet.open)sheet.showModal();sheet.scrollTop=0
 }
-function remember(){try{sessionStorage.setItem(key,JSON.stringify(settings))}catch{}}
+function remember(){if(page==='Live')logbook.changed();try{sessionStorage.setItem(key,JSON.stringify(settings))}catch{}}
 function recordsDB(){return new Promise((ok,no)=>{
  let req=indexedDB.open(key,1);req.onupgradeneeded=()=>req.result.createObjectStore('records',{keyPath:'uid'});
  req.onerror=()=>no(req.error);req.onblocked=no;req.onsuccess=()=>{db=req.result;let all=db.transaction('records').objectStore('records').getAll();all.onsuccess=()=>{records=all.result;ok()};all.onerror=no}
@@ -27,15 +27,15 @@ function write(item,remove=false){return new Promise((ok,no)=>{
  tx.oncomplete=()=>{records=records.filter(r=>r.uid!==item.uid);if(!remove)records.unshift(item);ok()};tx.onabort=no
 })}
 function header(p){return `<header><button aria-label="Accueil" onclick="go('')">${ic('home')}</button><h1>${p}</h1><button aria-label="À propos" onclick="about()"><img src="logo.svg" alt=""></button></header>`}
-function about(){modal('Imaginarium',`<p>Canon EOS 6D Mark II · Calculs sur cet appareil</p><p>Tes idées, photos réduites et lieux restent dans ce navigateur. Les effacer dans les paramètres du navigateur supprime aussi le carnet. Garde tes originaux.</p><p id="offlineInfo">${offlineInfo}</p><p>Les lux se saisissent à la main. Les calculs donnent un point de départ en lumière continue. Vérifie le résultat sur le boîtier.</p><p>Le GPS est facultatif. Les fonds de carte utilisent OpenStreetMap et chargent les tuiles des zones affichées. Google Maps s’ouvre uniquement à ta demande.</p><button class="btn" onclick="sheet.close();filmIntro.welcome()">Revoir la bande-annonce</button><button class="soft" onclick="sheet.close();filmIntro.install()">Installation</button><button class="soft" onclick="replay()">Revoir l’ouverture</button>`)}
+function about(){modal('Imaginarium',`<p>Canon EOS 6D Mark II · Calculs sur cet appareil</p><p>Tes idées, photos réduites et lieux restent dans ce navigateur. Les effacer dans les paramètres du navigateur supprime aussi le carnet. Garde tes originaux.</p><p id="offlineInfo">${offlineInfo}</p><p>Les lux se saisissent à la main. Les calculs donnent un point de départ en lumière continue. Vérifie le résultat sur le boîtier.</p><p>Live garde automatiquement les réglages et, avec ton autorisation, ta position quand il est visible. Touche « Carnet auto » dans Live pour suspendre la sauvegarde. Le GPS est facultatif. Les fonds de carte utilisent OpenStreetMap et chargent les tuiles des zones affichées. Google Maps s’ouvre uniquement à ta demande.</p><button class="btn" onclick="sheet.close();filmIntro.welcome()">Revoir la bande-annonce</button><button class="soft" onclick="sheet.close();filmIntro.install()">Installation</button><button class="soft" onclick="replay()">Revoir l’ouverture</button>`)}
 function replay(){sheet.close();const s=$('splash');s.hidden=false;s.innerHTML='<img src="envol.svg?replay='+Date.now()+'" alt="Imaginarium">';s.style.animation='none';void s.offsetWidth;s.style.animation=''}
 $('splash').onclick=()=>$('splash').hidden=true;
-function go(p){document.body.dataset.page=p;if(sheet.open)sheet.close();page=p;if(p!=='Live')pauseGPS();else if(geo)track();scrollTo(0,0);
+function go(p){if(page==='Live'&&p!=='Live')logbook.leave();document.body.dataset.page=p;if(sheet.open)sheet.close();page=p;if(p!=='Live')pauseGPS();scrollTo(0,0);
  if(!p){
  const cover=records.filter(x=>x.kind==='shot'&&x.photo).sort((a,b)=>b.updated-a.updated)[0];
  root.innerHTML=`<section class="home"><div class="brand"><button type="button" class="homeButterfly" aria-label="Bande-annonce et installation" onclick="filmIntro.welcome()"><img src="papillon.webp" alt=""></button><h1>IMAGINARIUM</h1></div><div class="cover"><img src="${cover?.photo||media('paris')}" alt="${cover?'Dernière photo du carnet':'Paris sous la pluie'}"></div><div class="actions">${routes.map((r,i)=>`<button class="${i===1?'btn':'soft'}" onclick="go('${r}')">${ic(r)} ${r}<span class="aux">${['Créer','Régler','Retrouver'][i]}</span></button>`).join('')}</div></section>`;return}
  root.innerHTML=`<main>${header(p)}<div id="view"></div></main><nav aria-label="Espaces"><div>${routes.map(r=>`<button class="${r===p?'current':''}" onclick="if('${r}'==='Carnet')selected='';go('${r}')">${ic(r)}${r}</button>`).join('')}</div></nav>`;
- if(p==='Atelier')atelier();else if(p==='Live')live();else journal()
+ if(p==='Atelier')atelier();else if(p==='Live'){live();logbook.enter()}else journal()
 }
 const gear=['Des lumières ponctuelles','Un fond sombre et une lampe','Un voile et un carton blanc','Une lampe et un carton noir','Un réflecteur','Un ciel dégagé','Un objectif macro','Un trépied et une fleur','Un objectif macro','Un carton coloré','Une fleur','Une lumière diffuse','Un logiciel de retouche','Un prisme','Un projecteur','Une vitre','Un miroir','Deux lumières de couleurs différentes','Un sujet en mouvement','Un trépied et un filtre ND si besoin','Un zoom à bague manuelle','Une lampe et un trépied','Des lignes verticales','Une lumière forte'];
 function choose(i){liveArt=null;const e=effects[i];Object.assign(settings,{id:i,mm:e.mm,n:e.n,d:e.d,step:0});currentIdea='';remember()}
@@ -68,7 +68,7 @@ function live(){
  <label>Focale<input id="mm" type="range" min="50" max="100" step="50" value="${s.mm}"></label>
  <div id="lens"></div><div class="scale"><i id="focusbar"></i></div><small id="sharp"></small><small>Estimation plein format, cercle de confusion de 0,03 mm. En macro, contrôle sur le boîtier.</small></div></details>
  </div><div class="stack"><div class="tip"><img class="print" src="${media(e.id)}" alt="${e.name}"><div><h3>Le geste</h3><p>${e.how}</p></div></div>
- <button class="btn" onclick="edit('shot')">${ic('save')}Garder dans le carnet</button>
+ <div class="liveLog"><button class="soft" id="logSwitch" onclick="logbook.toggle()"></button><button class="txt" onclick="logbook.note()">+ Photo ou note</button></div>
  <button class="txt small" onclick="detail(${e.id})">${ic('info')}Conseils pour cet effet</button></div></div>`;
  $('ap').onchange=()=>{s.n=+$('ap').value;$('opening').value=apertures.indexOf(s.n);recalc()};
  $('iso').onchange=()=>{s.iso=+$('iso').value;recalc()};
@@ -97,7 +97,7 @@ function focusView(){
 
 
 let draft,photoBusy=false;
-const latestPoint=()=>geo&&Date.now()-geo.stamp<300000?geo:null;
+const latestPoint=()=>geo&&Date.now()-geo.stamp<90000?geo:null;
 const capNow=()=>heading!==null&&Date.now()-bearingStamp<8000?heading:null;
 function edit(kind,uid='',id=null){
  let prev=records.find(r=>r.uid===uid),idea=liveArt||records.find(r=>r.uid===currentIdea),shot=kind==='shot';
@@ -129,6 +129,13 @@ function edit(kind,uid='',id=null){
  if(draft===r&&$('preview')){previewPhoto();$('warning').textContent=''}
  }catch{if($('warning'))$('warning').textContent='Photo illisible. Essaie un fichier JPEG.'}finally{if(draft===r)photoBusy=false}};
  if(shot)locationForm();
+ if(r.auto){
+   $('date').disabled=$('time').disabled=true;
+   $('date').parentNode.parentNode.hidden=true;
+   $('date').parentNode.parentNode.style.display='none';
+   $('name').parentNode.insertAdjacentHTML('beforebegin','<small>'+when(r.date)+' · '+intervalLabel(r)+'</small>');
+   $('remove').textContent='Supprimer cette séance';
+ }
  async function save(launch){
  if(photoBusy||!$('form').reportValidity())return;
  r.note=$('note').value;r.title=$('name').value.trim()||'Sans titre';r.updated=Date.now();
@@ -144,7 +151,7 @@ function edit(kind,uid='',id=null){
  }
  $('form').onsubmit=e=>{e.preventDefault();save(false)};
  if(!shot)$('use').onclick=()=>save(true);
- if(prev)$('remove').onclick=async()=>{if(confirm('Supprimer cette fiche et sa photo du carnet local ?')){try{await write(prev,true);selected='';go(shot?'Carnet':'Atelier')}catch{$('warning').textContent='Suppression impossible.'}}}
+ if(prev)$('remove').onclick=async()=>{if(confirm(r.auto?'Supprimer cette séance et tout son historique sur cet appareil ?':'Supprimer cette fiche et sa photo du carnet local ?')){try{await write(prev,true);selected='';go(shot?'Carnet':'Atelier')}catch{$('warning').textContent='Suppression impossible.'}}}
 }
 function previewPhoto(){$('preview').innerHTML=draft.photo?`<div class="mini"><img src="${draft.photo}" alt="Photo choisie"><button type="button" class="txt" onclick="draft.photo=null;$('file').value='';previewPhoto()">Enlever la photo</button></div>`:''}
 function locationForm(){
@@ -158,27 +165,27 @@ function summary(r){let s=r.setup;return s?`${s.speed} · ${fnum(s.n)} · ${s.is
 const sampleShots=[['Le Marais','cafe',48.8574,2.361,35,'16:42'],['Sous la pluie','paris',48.8556,2.357,250,'16:15'],['Sur les quais','velo',48.854,2.353,110,'15:25']].map(([title,file,lat,lon,cap,time],i)=>({uid:'demo'+i,title,id:[17,15,18][i],date:'2026-12-17',time,loc:{lat,lon},place:'Paris',cap,demo:true,photo:media(file)}));
 let byPlace=false;
 function sameSpot(a,b){
- return !!a.loc&&!!b.loc&&Math.hypot((a.loc.lat-b.loc.lat)*111200,(a.loc.lon-b.loc.lon)*111200*Math.cos(a.loc.lat*Math.PI/180))<40
+ return !!a.loc&&!!b.loc&&Math.hypot((a.loc.lat-b.loc.lat)*111200,(a.loc.lon-b.loc.lon)*111200*Math.cos(a.loc.lat*Math.PI/180))<=50
 }
 function pick(id){selected=id;go('Carnet')}
 function shotImage(r){return r.photo||media(r.id)}
 function journal(){
  let shots=records.filter(r=>r.kind==='shot').sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)),r=[...shots,...sampleShots].find(s=>s.uid===selected);
  if(!r){
- let dates=[...new Set(shots.map(k=>k.date))],places=[];
- for(const a of shots)if(a.loc&&!places.some(b=>sameSpot(a,b)))places.push(a);
+ let dates=[...new Set(shots.map(k=>k.date))],places=groupPlaces(shots).map(g=>g[0]);
+
  if(!places.length)byPlace=false;
  const returns=shots.filter(a=>a.returnPlan&&new Date(a.returnPlan.value+'T'+a.returnPlan.slot)>new Date()).sort((a,b)=>(a.returnPlan.value+a.returnPlan.slot).localeCompare(b.returnPlan.value+b.returnPlan.slot));
  const next=returns[0];
  $('view').innerHTML=`<div class="stack outingList"><div class="between"><h2>Mes sorties</h2><button class="soft" style="width:auto" onclick="edit('shot')">${ic('add')}Ajouter</button></div>
  ${next?`<button class="soft" onclick="pick('${next.uid}')">${ic('clock')}<span>Retour · ${esc(next.place||next.title)}<br><small>${when(next.returnPlan.value)} à ${next.returnPlan.slot}</small></span></button>`:''}
  ${places.length?`<div class="row"><button class="${byPlace?'soft':'btn'}" onclick="byPlace=false;journal()">Dates</button><button class="${byPlace?'btn':'soft'}" onclick="byPlace=true;journal()">Lieux</button></div>`:''}
- ${byPlace?'<div class="map" id="allSpots"></div>'+places.map((a,i)=>`<button class="mini" onclick="pick('${a.uid}')"><img src="${shotImage(a)}" alt=""><span><strong>${i+1} · ${esc(a.place||a.title)}</strong><small>${when(a.date)} · ${esc(a.title)}</small></span>${ic('clock')}</button>`).join(''):dates.map(d=>{let day=shots.filter(s=>s.date===d);return `<button class="mini" onclick="pick('${day[0].uid}')"><img src="${shotImage(day[0])}" alt=""><span><strong>${when(d)}</strong><small>${day.length} fiche${day.length>1?'s':''} · ${esc(day[0].place||day[0].title)}</small></span>${ic('Carnet')}</button>`}).join('')||'<p class="sub">Ajoute une photo ou garde les réglages de Live. Tes sorties seront classées par date.</p>'}
+ ${byPlace?'<div class="map" id="allSpots"></div>'+places.map((a,i)=>`<button class="mini" onclick="pick('${a.uid}')"><img src="${shotImage(a)}" alt=""><span><strong>${i+1} · ${esc(a.place||a.title)}</strong><small>${when(a.date)} · ${a.time}</small></span>${ic('clock')}</button>`).join(''):dates.map(d=>{let day=shots.filter(s=>s.date===d);return `<button class="mini" onclick="pick('${day[0].uid}')"><img src="${shotImage(day[0])}" alt=""><span><strong>${when(d)}</strong><small>${dayOverview(day)}</small></span>${ic('Carnet')}</button>`}).join('')||'<p class="sub">Ouvre Live pour retrouver ici tes réglages par date. Tu peux aussi ajouter une photo ou une note.</p>'}
  <button class="mini demoCover" onclick="byPlace=false;pick('demo0')"><img src="${media('cafe')}" alt=""><span><strong>Tester une sortie à Paris</strong><small>Exemple · 3 lieux et leur horloge solaire</small></span>${ic('sun')}</button><small>Les fiches sont conservées dans ce navigateur uniquement.</small></div>`;if(byPlace)drawMap('allSpots',places,null);return}
- let days=r.demo?sampleShots:byPlace&&r.loc?shots.filter(x=>sameSpot(x,r)):shots.filter(x=>x.date===r.date),pts=days.filter(x=>x.loc);
+ let days=r.demo?sampleShots:byPlace&&r.loc?groupPlaces(shots).find(g=>g.includes(r))||[r]:shots.filter(x=>x.date===r.date),pts=days.filter(x=>x.loc);
  $('view').innerHTML=`<div class="stack"><div class="between"><button class="txt" onclick="pick('')">${byPlace?'Tous les lieux':'Toutes les dates'}</button><span>${when(r.date)}</span></div>
  ${r.demo?'<span class="eyebrow">Exemple · lieux et caps fictifs</span>':''}
- <div class="journal"><div class="stack photoSide"><img class="print big" src="${shotImage(r)}" alt="${esc(r.title)}"><div class="between"><h2 class="memo">${esc(r.title)}</h2><span>${r.time}</span></div>
+ <div class="journal"><div class="stack photoSide"><img class="print big" src="${shotImage(r)}" alt="${esc(r.title)}"><div class="between"><h2 class="memo">${esc(r.title)}</h2><span style="white-space:nowrap">${intervalLabel(r)}</span></div>
  <div class="thumbs">${days.map((o,i)=>`<button aria-label="${esc(o.title)}" onclick="pick('${o.uid}')" class="${o===r?'on':''}"><img src="${shotImage(o)}" alt=""></button>`).join('')}</div>
  <small>${r.photo?'':'Illustration de l’effet · '}${esc(summary(r))}</small><p class="memo">${esc(r.note)}</p></div>
  <div class="stack planSide">
@@ -187,11 +194,12 @@ function journal(){
  ${pts.length?'<div class="map" id="journalMap"></div>':''}
  ${!r.demo?`<button class="soft" onclick="edit('shot','${r.uid}')">${ic('Atelier')}Modifier la fiche</button>`:''}
  <button class="txt" onclick="reuse('${r.uid}')">Reprendre dans Live</button></div></div></div>`;
- if(r.loc)plan(r.uid);organizePlace(r,pts)
+ if(r.loc)plan(r.uid);organizePlace(r,pts);showLog(r,days)
 }
 function reuse(id){liveArt=null;const r=findShot(id);if(r.setup){Object.assign(settings,r.setup);currentIdea='';remember();go('Live')}else tryIt(r.id)}
 function findShot(id){return [...records,...sampleShots].find(x=>x.uid===id)}
 async function boot(){
+ logbook.init();
  try{Object.assign(settings,JSON.parse(sessionStorage.getItem(key)||'{}'))}catch{}
  try{effects=await loadCollection();if(!effects[settings.id])settings.id=18}catch{root.innerHTML='<main>Chargement interrompu. <button class="btn" onclick="location.reload()">Réessayer</button></main>';return}
  try{await recordsDB()}catch{toast('Sauvegarde locale indisponible. Vérifie les réglages du navigateur.')}
@@ -199,3 +207,253 @@ async function boot(){
 }
 window.addEventListener('DOMContentLoaded',boot)
 
+
+// Les repères géographiques et les séances sont distincts. Un retour à un
+// lieu connu conserve sa propre chronologie sans ajouter de point sur la carte.
+function groupPlaces(rows){
+ const groups=[];
+ for(const a of rows){
+   if(!a.loc)continue;
+   const g=groups.find(g=>sameSpot(g[0],a));
+   if(g)g.push(a);else groups.push([a])
+ }
+ return groups
+}
+function mapPins(rows,active,xy,x,y,el){
+ const pins=[];
+ rows.forEach((r,i)=>{
+   const [px,py]=xy[i],near=pins.find(pin=>Math.hypot(pin.x-px,pin.y-py)<37);
+   if(near)near.items.push({r,i});
+   else pins.push({x:px,y:py,items:[{r,i}]})
+ });
+ const open=el==='allSpots'?'pick':'openMapEntry';
+ return pins.map(pin=>{
+   const {r,i}=pin.items[0],many=pin.items.length>1;
+   const here=pin.items.some(it=>it.r.uid===active?.uid);
+   const action=many?'listPins(this)':open+"('"+r.uid+"')";
+   const label=many?pin.items.length+' lieux proches':(r.place||r.title)+' · '+r.time;
+   return `<button aria-label="${esc(label)}" data-uids="${esc(pin.items.map(it=>it.r.uid).join(','))}" class="mark ${here?'here':''}" style="left:${pin.x-x}px;top:${pin.y-y}px" onclick="${esc(action)}">${many?'+'+pin.items.length:i+1}</button>`
+ }).join('')
+}
+function listPins(button){
+ const ids=button.dataset.uids.split(','),all=!!button.closest('#allSpots');
+ modal('Lieux proches',ids.map(id=>{
+   const r=findShot(id);
+   return `<button class="soft" onclick="${all?'pick':'openMapEntry'}('${esc(id)}')">${esc(r.place||r.title)} · ${intervalLabel(r)}</button>`
+ }).join(''))
+}
+function openMapEntry(id){
+ pick(id);document.querySelector('.spotTabs [data-mode="Carte"]')?.click();
+ $('journalMap')?.scrollIntoView({block:'nearest'})
+}
+function intervalLabel(r){return r.endTime&&r.time!==r.endTime?r.time+' – '+r.endTime:r.time}
+function dayOverview(day){
+ const count=groupPlaces(day).length,first=day.at(-1),last=day[0];
+ return [first.time+(first.uid!==last.uid?' – '+(last.endTime||last.time):first.endTime&&first.endTime!==first.time?' – '+first.endTime:''),count?count+(count>1?' lieux':' lieu'):'Sans GPS',day.length+(day.length>1?' fiches':' fiche')].join(' · ')
+}
+const logbook=(()=>{
+ const pref=key+'-live-auto';
+ let on=true,running=false,entry=null,delay=0,pulse=0,pending=null;
+ let lastFix=null,locationState='',lastError=false,version=0,dirty=false;
+ const enabled=()=>running&&page==='Live'&&!document.hidden&&on&&db;
+ const good=p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&p.accuracy<=50&&Date.now()-p.stamp<90000;
+ function label(){
+   const b=$('logSwitch');if(!b)return;
+   b.setAttribute('aria-pressed',String(on));
+   b.textContent=!db?'Stockage indisponible':!on?'Carnet en pause':lastError?'Échec de sauvegarde':'Carnet auto · '+(locationState||(entry?.loc&&good(lastFix)?'GPS actif':'Sans GPS'))
+ }
+ function persist(r){
+   const seq=++version;
+   // write() soumet la transaction immédiatement, y compris au masquage de Live.
+   const copy={...r,events:r.events.slice()};
+   pending=write(copy).then(()=>{
+     if(seq!==version)return;
+     lastError=false;label();
+     if(page==='Carnet'&&!selected&&!sheet.open)journal()
+   },()=>{
+     if(seq!==version)return;
+     lastError=true;label();toast('Carnet indisponible. Vérifie le stockage de cet appareil.')
+   });
+ }
+ function snapshot(){
+   const date=new Date(),time=hm(date),stamp=date.getTime();
+   const setup={...settings,speed:sec(target().v)};
+   const title=liveArt?.title||records.find(a=>a.uid===currentIdea)?.title||effects[setup.id].name;
+   return {date:ymd(date),time,stamp,setup,title,cap:capNow()??reference}
+ }
+ function record(force=false,closing=false){
+   clearTimeout(delay);
+   if(!running||!on||!db||page!=='Live'||document.hidden&&!closing)return;
+   const point=good(lastFix)?lastFix:null,ev=snapshot();
+   let prev=entry;
+   if(!prev){
+     const latest=records.filter(r=>r.auto).sort((a,b)=>b.lastSeen-a.lastSeen)[0];
+     if(latest&&latest.date===ev.date&&ev.stamp>=latest.lastSeen&&ev.stamp-latest.lastSeen<90*60000&&
+         (point&&sameSpot(latest,{loc:point})||!point&&!latest.loc&&ev.stamp-latest.lastSeen<5*60000))
+       prev={...latest,events:[...latest.events]}
+   }
+   if(prev&&(ev.date!==prev.date||ev.stamp<prev.lastSeen||point&&prev.loc&&!sameSpot(prev,{loc:point})))prev=null;
+   if(prev?.loc&&!point&&dirty)prev=null;
+   if(prev&&!prev.loc&&point&&ev.stamp-prev.events[0].stamp>60000)prev=null;
+   if(!prev){
+     entry={kind:'shot',auto:true,uid:crypto.randomUUID(),date:ev.date,time:ev.time,title:ev.title,note:'',place:'',photo:null,loc:null,events:[],cap:ev.cap}
+   }else entry=prev;
+   const a=entry,wasMissing=!a.loc&&point;
+   if(wasMissing)a.loc={lat:point.lat,lon:point.lon};
+   const firstCap=a.cap==null&&ev.cap!=null;
+   if(firstCap)a.cap=ev.cap;
+   const old=a.events.at(-1);
+   const changed=!old||old.title!==ev.title||JSON.stringify(old.setup)!==JSON.stringify(ev.setup);
+   if(changed||force&&old.time!==ev.time)a.events.push(ev);
+   else if(ev.cap!=null&&old.cap==null)a.events[a.events.length-1]={...old,cap:ev.cap};
+   dirty=false;
+   if(!force&&!changed&&!firstCap&&!wasMissing&&a.endTime===ev.time)return;
+   a.lastSeen=ev.stamp;a.endTime=ev.time;a.updated=ev.stamp;a.id=ev.setup.id;a.setup=ev.setup;
+   persist(a);label()
+ }
+ function changed(){
+   if(!enabled())return;
+   dirty=true;clearTimeout(delay);
+   delay=setTimeout(()=>record(),850)
+ }
+ function gpsError(code){
+   if(!enabled())return;
+   if(code===1)lastFix=null;
+   locationState=code===1?'Sans GPS':'GPS incertain';
+   if(!entry)record();label()
+ }
+ function fix(p){
+   if(!enabled())return;
+   if(!good(p)){gpsError(2);return}
+   const moved=entry?.loc&&!sameSpot(entry,{loc:p});
+   if(moved&&p.accuracy>30){locationState='GPS incertain';label();return}
+   lastFix=p;locationState='';
+   if(!entry||!entry.loc||moved)record(true);
+   else if(!dirty&&(entry.endTime!==hm(new Date())||entry.date!==ymd()))record();
+   label()
+ }
+ function enter(){
+   if(document.hidden||page!=='Live'||sheet.open&&$('form'))return;
+   const fresh=!running;
+   running=true;
+   if(!enabled()){label();return}
+   if(!fresh){changed();label();return}
+   entry=null;lastFix=null;
+   locationState=navigator.geolocation?'Recherche GPS':'Sans GPS';label();
+   clearTimeout(delay);clearInterval(pulse);
+   // Une courte attente évite une fiche sans lieu avant le premier point GPS.
+   if(navigator.geolocation){track();if(!entry)delay=setTimeout(()=>record(true),4500)}
+   else record(true);
+   pulse=setInterval(()=>{
+     if(!enabled()||dirty)return;
+     if(lastFix&&Date.now()-lastFix.stamp>=55000&&navigator.geolocation?.getCurrentPosition){
+       const live=lastFix;
+       navigator.geolocation.getCurrentPosition(p=>{
+         if(enabled()&&lastFix===live)setLoc(p)
+       },()=>{},{enableHighAccuracy:true,maximumAge:15000,timeout:12000});
+     }
+     if(!good(lastFix)){locationState='Sans GPS';label()}
+     if(entry?.loc&&!good(lastFix))return;
+     record()
+   },30000)
+ }
+ function leave(){
+   if(!running)return;
+   clearInterval(pulse);clearTimeout(delay);
+   if(on&&db&&(!entry||dirty||!entry.loc||good(lastFix)))record(false,true);
+   running=false;entry=null;lastFix=null;dirty=false
+ }
+ function suspend(){leave();pauseGPS()}
+ function toggle(){
+   if(!db){toast('Le stockage local est indisponible.');return}
+   if(on){leave();pauseGPS();on=false;toast('Carnet en pause. Les séances restent sur cet appareil.')}
+   else{on=true;running=false;enter();toast('Enregistrement local tant que Live est visible.')}
+   try{localStorage.setItem(pref,on?'1':'0')}catch{}
+   label()
+ }
+ async function note(){
+   if(!enabled()){edit('shot');return}
+   record();const id=entry.uid;await pending;
+   if(page==='Live'&&records.some(r=>r.uid===id)){leave();pauseGPS();edit('shot',id);
+     sheet.addEventListener('close',()=>{if(page==='Live')enter()},{once:true})
+   }else if(page==='Live')edit('shot')
+ }
+ function init(){
+   try{on=localStorage.getItem(pref)!=='0'}catch{}
+   document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else if(page==='Live'){enter();miniSun()}});
+   window.addEventListener('pagehide',suspend);
+   window.addEventListener('pageshow',()=>{if(!document.hidden&&page==='Live'&&!running)enter()})
+ }
+ return {init,enter,leave,changed,fix,gpsError,toggle,note}
+})();
+
+function showLog(r,days){
+ if(r.demo||!days.some(x=>x.auto))return;
+ const view=document.querySelector('.outing'),top=view.querySelector('.between');
+ const entries=days.flatMap(row=>(row.events||[row]).map(e=>({row,e})))
+   .sort((a,b)=>(a.e.date+a.e.time).localeCompare(b.e.date+b.e.time)||(a.e.stamp||0)-(b.e.stamp||0));
+ const control=document.createElement('section');control.className='logFind';
+ control.innerHTML=`<label>Heure de la photo<input type="time" aria-label="Heure de la photo" id="photoTime"></label><div id="matchTime" aria-live="polite"></div>`;
+ top.after(control);
+ const describe=(row,e)=>{
+   let lighting='';
+   if(row.loc){
+     const solar=sun(e.stamp||+new Date(e.date+'T'+e.time),row.loc.lat,row.loc.lon);
+     lighting=`<small>${phase(solar)[0]} · Soleil ${Math.round(solar.az)}° ${cardinal(solar.az)} · hauteur ${Math.round(solar.alt)}°</small>`
+   }
+   return `<strong>${esc(row.place||e.title)}</strong><small>${esc(summary(e))}${e.setup?.d?' · '+nice(e.setup.d)+' m':''}</small>${lighting}`
+ };
+ const input=$('photoTime'),out=$('matchTime');
+ view.querySelectorAll('.thumbs button').forEach((b,i)=>{
+   const row=days[i];
+   b.classList.add('sessionThumb');
+   b.insertAdjacentHTML('beforeend','<time>'+row.time+'</time>');
+   b.setAttribute('aria-label',row.time+' · '+(row.place||row.title))
+ });
+ if(r.auto&&!r.photo)view.querySelector('.photoSide').insertAdjacentHTML('beforeend','<span class="exampleCaption">Illustration de l’effet</span>');
+ function lookup(){
+   out.innerHTML='';
+   if(!input.value)return;
+   const today=entries.filter(a=>a.row.date===r.date);
+   const item=today.filter(a=>a.e.time<=input.value).at(-1);
+   const next=today.find(a=>a.e.time>input.value);
+   if(!item){out.textContent='Premier repère à '+today[0].e.time+'. Aucun relevé avant.';return}
+   const {row,e}=item;
+   out.innerHTML=`<button class="logResult" type="button"><small>Dernier repère à ${e.time} · ${row.loc?'Voir sur la carte':'Sans GPS'}</small>${describe(row,e)}</button><small>${next?'Repère suivant à '+next.e.time+'. ':''}Heure de consultation de Live. Vérifie l’heure du Canon.</small>`;
+   out.querySelector('button').onclick=()=>row.loc?openMapEntry(row.uid):pick(row.uid)
+ }
+ input.oninput=lookup;
+ if(!r.auto)return;
+ const list=document.createElement('section');list.className='logEvents';
+ list.innerHTML=`<h3>Réglages de Live</h3><small>${when(r.date)} · ${intervalLabel(r)}<br>Réglages consultés sur le téléphone. Les déclenchements du Canon ne sont pas détectés.</small>
+ ${r.events.map(e=>`<div class="logRow"><time>${e.time}</time><div>${describe(r,e)}</div></div>`).join('')}`;
+ const card=view.querySelector('.noteSide');
+ card.prepend(list);
+ if(!r.photo){card.querySelector('.wholePhoto').remove();card.querySelector(':scope > small')?.remove()}
+ const tab=view.querySelector('[data-mode="Fiche"]');
+ if(tab){tab.lastChild.textContent='Séance';tab.click()}
+}
+const logStyle=document.createElement('style');
+logStyle.textContent=`
+.journal .photoSide{position:relative}
+.exampleCaption{position:absolute;top:8px;left:8px;color:#e1ebff;background:#06152cbd;font-size:.73rem;border-radius:6px;padding:4px 8px;pointer-events:none}
+.sessionThumb{position:relative}.sessionThumb time{position:absolute;bottom:2px;inset-inline:0;color:white;background:#071731ce;font-size:.8rem;border-radius:0 0 5px 5px;padding:1px}
+.liveLog{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.liveLog button{min-height:44px;font-size:.88rem;width:auto;padding:6px 9px}
+.liveLog .soft{flex:1;background:#132d4c;color:var(--ice);font-weight:400;border-color:#acc7ff42}
+.liveLog .soft[aria-pressed=true]:before{content:'';flex:none;width:7px;height:7px;border-radius:100%;background:#90e3c9}
+.logFind label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.94rem}
+.logFind input{width:7.8em;padding:5px 9px;min-height:42px}
+.logFind{padding:3px 0 6px}
+.logFind #matchTime:not(:empty){display:grid;gap:6px;margin-top:8px;font-size:.9rem}
+.logResult,.logRow>div,.logEvents{display:grid;gap:4px;text-align:left;justify-content:stretch;overflow-wrap:anywhere}
+.logResult{padding:11px 14px;background:#1a3354;border:1px solid #49648b;border-radius:12px}
+.logResult small:first-child,.logRow time{color:var(--gold);font-variant-numeric:tabular-nums}
+.logRow{display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px;padding:12px 0;border-top:1px solid #abcbff33}
+.logEvents>small{margin:2px 0 10px}
+.logEvents{max-height:47dvh;overflow:auto}
+.logEvents h3{color:var(--gold)}
+@media(max-width:360px){.liveLog button{font-size:.8rem;padding:6px}}
+@media(max-width:1040px) and (max-height:560px) and (orientation:landscape){.liveLog{grid-column:2;grid-row:4}}
+`;
+document.head.append(logStyle);

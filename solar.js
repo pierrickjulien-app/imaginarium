@@ -33,12 +33,18 @@ function locate(){
   navigator.geolocation.getCurrentPosition(p=>{setLoc(p);ok(geo)},()=>ok(null),{enableHighAccuracy:true,maximumAge:20000,timeout:9500})
  })
 }
-function setLoc(p){geo={lat:p.coords.latitude,lon:p.coords.longitude,stamp:p.timestamp};miniSun()}
+function setLoc(p){
+ const point={lat:p.coords.latitude,lon:p.coords.longitude,stamp:p.timestamp,accuracy:p.coords.accuracy};
+ if(geo&&point.stamp<geo.stamp)return;
+ geo=point;miniSun();logbook.fix(point)
+}
 function track(){
- if(gpsWatch===null&&page==='Live'&&navigator.geolocation&&!document.hidden)gpsWatch=navigator.geolocation.watchPosition(setLoc,()=>{},{maximumAge:15000,timeout:20000})
+ if(gpsWatch===null&&page==='Live'&&navigator.geolocation&&!document.hidden)gpsWatch=navigator.geolocation.watchPosition(p=>{
+  if(page==='Live'&&!document.hidden)setLoc(p)
+ },err=>{if(err.code===1){geo=null;pauseGPS();miniSun()}logbook.gpsError(err.code)},{enableHighAccuracy:true,maximumAge:5000,timeout:15000})
 }
 function pauseGPS(){if(gpsWatch!==null){navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGPS();else if(geo&&page==='Live'){track();miniSun()}});
+
 function compass(p,h,small=false){
  const a=norm(p.az-(h??0)),pos=(v,r)=>[100+r*Math.sin(v*D),100-r*Math.cos(v*D)];
  let ticks='';
@@ -76,14 +82,20 @@ function solarLive(){
  miniSun()
 }
 function drawMap(el,rows,active,overlay=null){
+ if(!overlay){
+   const groups=groupPlaces(rows);
+   rows=groups.map(g=>g.find(a=>a.uid===active?.uid)||g[0]);
+   if(!rows.length)return
+ }
  let box=$(el);if(!box)return;const w=box.clientWidth||340,h=box.clientHeight||230,world=(p,z)=>{let lat=Math.max(-85,Math.min(85,p.lat));return [256*2**z*(p.lon+180)/360,256*2**z*(1-Math.asinh(Math.tan(lat*D))/Math.PI)/2]};
  let z=16,x,y,xy;
  do{xy=rows.map(r=>world(r.loc,z));let xs=xy.map(a=>a[0]),ys=xy.map(a=>a[1]);x=(Math.max(...xs)+Math.min(...xs))/2-w/2;y=(Math.max(...ys)+Math.min(...ys))/2-h/2;
  if(Math.max(...xs)-Math.min(...xs)<w-50&&Math.max(...ys)-Math.min(...ys)<h-60||z===0)break;z--}while(true);
  const reachable=navigator.onLine!==false;
  let html='<span class="maperr" '+(reachable?'hidden':'')+'>Fond indisponible · repères GPS conservés</span>';
- if(reachable)for(let a=Math.floor(x/256);a<Math.ceil((x+w)/256);a++)for(let b=Math.floor(y/256);b<Math.ceil((y+h)/256);b++)if(b>=0&&b<2**z)html+=`<img alt="" style="left:${a*256-x}px;top:${b*256-y}px" src="https://tile.openstreetmap.org/${z}/${(a+2**z)%2**z}/${b}.png" onerror="this.hidden=true;this.parentNode.querySelector('.maperr').hidden=false">`;
- if(!overlay)rows.forEach((r,i)=>{html+=`<button aria-label="${esc(r.title)}" class="mark ${r===active?'here':''}" style="left:${xy[i][0]-x}px;top:${xy[i][1]-y}px" onclick="pick('${r.uid}')">${i+1}</button>`});
+ if(reachable)for(let a=Math.floor(x/256);a<Math.ceil((x+w)/256);a++)for(let b=Math.floor(y/256);b<Math.ceil((y+h)/256);b++)if(b>=0&&b<2**z)html+=`<img alt="" style="left:${a*256-x}px;top:${b*256-y}px" src="https://tile.openstreetmap.org/${z}/${(a+2**z)%2**z}/${b}.png" onerror="this.hidden=true;if(this.parentNode)this.parentNode.querySelector('.maperr').hidden=false">`;
+ if(!overlay)html+=mapPins(rows,active,xy,x,y,el);
+ 
  else html+=`<svg id="route" width="100%" height="100%" class="path"></svg>`;
  box.innerHTML=html+'<a class="attr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>';
  if(overlay)box.onclick=e=>{if(e.target.closest('a'))return;let b=box.getBoundingClientRect();overlay(Math.round(norm(Math.atan2(e.clientX-b.left-w/2,h/2-e.clientY+b.top)/D))%360)}
@@ -167,7 +179,7 @@ function plan(id){
  $('times').innerHTML=h==null&&side!=='gold'?'Indique la direction du sujet ci-dessus.':slots.length?slots.map((o,i)=>`<button class="txt" data-slot="${i}">${both(o)}</button>`).join(' '):'Aucun créneau restant ce jour-là.';
  $('times').querySelectorAll('button').forEach(b=>b.onclick=()=>jump(slots[+b.dataset.slot]));
  $('bearing').textContent=h==null?'Inconnue':h+'° · '+cardinal(h);
- $('comparison').textContent='Sur la photo à '+r.time+' · '+phase(original)[0]+(original.alt>=0?' · '+relation(original,h):'')
+ $('comparison').textContent=(r.auto?'Début de séance à ':'Sur la photo à ')+r.time+' · '+phase(original)[0]+(original.alt>=0?' · '+relation(original,h):'')
  }
  function jump(o){
  const t=new Date((o.start.time+o.end.time)/2);move(t.getHours()*60+t.getMinutes());dial.scrollIntoView({block:'center',behavior:'smooth'})
@@ -201,7 +213,7 @@ function plan(id){
  if(saved)kept(saved);
  $('keep').onclick=async()=>{
  const p=byMinute[minute],returnPlan={value:date.value,minute,slot:cl(p.time)};
- try{await write({...r,cap:h,returnPlan});kept(returnPlan);toast('Heure enregistrée avec la photo')}catch{toast('Stockage local indisponible')}
+ try{await write({...r,cap:h,returnPlan});kept(returnPlan);toast('Heure de retour enregistrée')}catch{toast('Stockage local indisponible')}
  }}
  update();if($('aimDetails').open)plot()
 }

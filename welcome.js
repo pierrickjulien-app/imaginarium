@@ -25,8 +25,12 @@ const filmIntro=(()=>{
   if(navigator.onLine===false){install();return}
   show('film',`<div class="cinema">
    <canvas width="36" height="64" aria-hidden="true"></canvas>
-   <video autoplay playsinline webkit-playsinline preload="auto" poster="affiche.webp"
+   <video playsinline webkit-playsinline preload="auto" poster="affiche.webp"
      tabindex="0" role="button" aria-label="Film Imaginarium, toucher pour activer le son et le plein écran"></video>
+   <button class="filmStart" type="button" hidden aria-label="Lancer le film avec le son">
+    <span class="filmMark"><img src="papillon.webp" width="800" height="544" alt=""><span>Imaginarium</span></span>
+    <span class="filmTap">${play}Lancer le film avec le son</span>
+   </button>
   </div>`);
   const v=node.querySelector('video'),stage=v.parentElement;
   const current=()=>v===node.querySelector('video')&&!v.error;
@@ -48,14 +52,39 @@ const filmIntro=(()=>{
   }
   v.addEventListener('timeupdate',paint);
   v.addEventListener('playing',paint);
-  let interacted=false;
+  const start=stage.querySelector('.filmStart');
+  let interacted=false,started=false;
+  function waitForSound(){
+   if(!current()||started)return;
+   v.pause();
+   if(v.currentTime>0)v.currentTime=0;
+   v.tabIndex=-1;
+   v.setAttribute('aria-hidden','true');
+   start.hidden=false;
+  }
+  function showMovie(){
+   if(!current())return;
+   if(!started&&v.muted){waitForSound();return}
+   started=true;
+   const focused=document.activeElement===start;
+   start.hidden=true;v.tabIndex=0;v.removeAttribute('aria-hidden');
+   if(focused)v.focus({preventScroll:true});
+   v.setAttribute('aria-label','Film Imaginarium, plein écran ou pause');
+  }
+  function playFailed(){
+   if(!current())return;
+   if(!started)waitForSound();
+   else if(v.paused){leaveFull();welcome()}
+  }
+  start.onclick=activate;
   function activate(){
    if(!current())return;
-   const pause=interacted&&!v.paused&&!v.muted;
+   const pause=started&&interacted&&!v.paused&&!v.muted;
    interacted=true;
    v.muted=false;
    if(pause){v.pause();return}
-   if(v.paused)v.play().catch(()=>{if(current())welcome()});
+   if(!started&&v.currentTime>0)v.currentTime=0;
+   if(v.paused)v.play().catch(playFailed);
    if(!full()){
     const request=stage.requestFullscreen||stage.webkitRequestFullscreen;
     if(request){
@@ -69,14 +98,12 @@ const filmIntro=(()=>{
    if(e.key==='End'){e.preventDefault();leaveFull();install()}
   };
   v.onpause=()=>v.setAttribute('aria-label','Reprendre le film');
-  v.onplaying=()=>v.setAttribute('aria-label',v.muted?'Activer le son et le plein écran':'Film Imaginarium, plein écran ou pause');
+  v.onplaying=showMovie;
   v.src='histoire.mp4?v=5';
-  v.play().catch(async err=>{
-   if(!current()||!v.paused||interacted||err.name==='AbortError')return;
-   v.muted=true;
-   try{await v.play()}catch(e){
-    if(current()&&v.paused&&!interacted&&e.name!=='AbortError')welcome();
-   }
+  // If audio is blocked, keep the first word for the first tap.
+  v.muted=false;
+  v.play().catch(()=>{
+   if(!interacted&&current()&&v.paused)waitForSound();
   });
  }
  function install(){

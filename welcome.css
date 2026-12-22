@@ -35,3 +35,18 @@ body.watching{overflow:hidden}
  .invitation{animation:inviteIn .7s ease both}
  @keyframes inviteIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 }
+
+.cinema .filmStart{
+ position:absolute;inset:0;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;
+ gap:clamp(28px,8dvh,74px);padding:24px 12px;color:#e3edff;touch-action:manipulation;
+ background:radial-gradient(ellipse at 48% 34%,#1d4066,#102b50 35%,#091c39 70%,#050f24);
+}
+.cinema .filmStart[hidden]{display:none}
+.cinema .filmStart:before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.048;background:url('grain.png') repeat}
+.cinema .filmStart:active{transform:none}
+.cinema .filmMark{display:grid;justify-items:center;gap:clamp(16px,4dvh,36px);font:400 clamp(22px,6.8vw,40px)/1.15 CG,Georgia,serif;letter-spacing:.146em;text-transform:uppercase}
+.cinema .filmMark img{width:min(60vw,33dvh,320px);height:auto}
+.cinema .filmTap{display:flex;align-items:center;gap:10px;padding:14px 20px;min-height:54px;border-radius:28px;background:linear-gradient(112deg,#eac38a,#ffe4b2);color:#142238;font:bold 1rem DM,sans-serif}
+.cinema .filmTap svg{position:static;flex:none;width:18px;height:18px}
+@media(max-height:460px){.cinema .filmMark{font-size:22px;gap:12px}.cinema .filmStart{gap:20px;padding:10px}}
+@media(prefers-reduced-motion:no-preference){.cinema .filmMark{animation:inviteIn .55s ease both}}

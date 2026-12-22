@@ -48,7 +48,7 @@ function gallery(){
  <div class="inspiFilter"><select aria-label="Sujet" id="inspiCat" onchange="inspiCat=this.value;drawInspi()"><option value="">Tous les sujets</option>${opts(inspiKeys('cat'),inspiCat)}</select>
  <select aria-label="Intention artistique" id="inspiMood" onchange="inspiMood=this.value;drawInspi()"><option value="">Toute intention</option>${opts(inspiKeys('mood'),inspiMood)}</select></div>
  <div class="inspiTop"><span id="inspiCount" aria-live="polite"></span><button id="inspiMix" onclick="randomInspi()">${ic('sun')}Surprends-moi</button></div>
- <div id="inspiWall"></div><small>Visuels d’inspiration générés par IA.</small></section>`;
+ <div id="inspiWall"></div></section>`;
  drawInspi()
 }
 function drawInspi(){
@@ -71,7 +71,7 @@ function toggleInspi(i){
 function randomInspi(){let ids=inspiList();if(ids.length>1)ids=ids.filter(i=>i!==lastInspi);if(ids.length)detail(ids[Math.floor(Math.random()*ids.length)])}
 function detail(i,series=false){
  const e=effects[i];lastInspi=i;
- modal(e.name,`${series?'<button class="inspiBack" onclick="seriesIdeas()">‹ Retour aux séries</button>':''}<div class="inspiPhoto"><img src="${media(i)}" alt="Illustration générée par IA · ${esc(e.name)}">${starInspi(i)}<span>${esc(e.cat)} · ${esc(e.mood)}</span></div>
+ modal(e.name,`${series?'<button class="inspiBack" onclick="seriesIdeas()">‹ Retour aux séries</button>':''}<div class="inspiPhoto"><img src="${media(i)}" alt="Illustration · ${esc(e.name)}">${starInspi(i)}<span>${esc(e.cat)} · ${esc(e.mood)}</span></div>
  <p class="inspiPrompt">${esc(e.prompt)}</p><p>${esc(e.how)}</p>
  <small>${esc(e.gear)}<br>Pour commencer · ${i===20?'Zoom':e.mm+' mm'} · ${fnum(e.n)} · ${esc(e.speed)}</small>
  <div class="inspiActions"><button class="btn" onclick="tryIt(${i})">${ic('Live')}En Live</button><button class="soft" onclick="startFrom(${i})">${ic('Atelier')}Créer avec</button></div>

@@ -4,7 +4,7 @@ const filmIntro=(()=>{
  const q=new URLSearchParams(location.search);
  let promptEvent=null,installed=false,state='',last=null;
  const standalone=()=>installed||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
- const card=`<div class="wing"><img src="papillon.webp" width="800" height="533" alt=""></div><h1>Imaginarium</h1>`;
+ const card=`<div class="wing"><img src="papillon.webp" width="800" height="544" alt=""></div><h1>Imaginarium</h1>`;
  const play=`<svg viewBox="0 0 24 24" fill="currentColor" width="21" height="21" aria-hidden="true"><path d="M5 3.8Q5 2 7 3L21 11Q23 12 21 13L7 21Q5 22 5 20Z"/></svg>`;
  function show(view,content){
   if(node.hidden)last=document.activeElement;
@@ -15,7 +15,7 @@ const filmIntro=(()=>{
  }
  function welcome(){
   show('intro',`<div class="invitation">${card}
-   <p>Ton assistante photo</p>
+   <p>Ton carnet photo</p>
    <div class="prologueButtons">
    <button class="goldPlay" data-play>${play}Voir le film <em>1 min 04</em></button>
    <button class="filmLink" data-next>Passer le film</button>

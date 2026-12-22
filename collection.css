@@ -1,0 +1,35 @@
+.inspi{padding-bottom:22px}
+.inspiTitle,.inspiTop{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.inspiTop,.inspiTitle button,.inspiBack{font-size:14px;color:var(--ice)}
+.inspiTop button,.inspiTitle button{min-height:44px;gap:6px}
+.inspiTop .icon,.inspiTitle .icon{width:18px;height:18px}
+.inspiTop span{color:var(--muted);font-size:13px}
+#inspiCount button{color:var(--ice);margin-left:5px;text-decoration:underline;text-underline-offset:3px}
+.inspiTitle h2{font:400 clamp(31px,9vw,46px)/1.12 CG,serif;letter-spacing:-.03em}
+.inspiTitle{margin:4px 0 15px}
+.inspiFilter,.inspiActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.inspiFilter select{font-size:clamp(13px,3.8vw,16px);background-color:#193251;border-color:#415a7c;padding-left:9px}
+#inspiWall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 15px;margin:6px 0 22px}
+#inspiWall>p{grid-column:1/-1;text-align:center;padding:35px 0}
+#inspiWall>p button{margin-top:20px}
+.inspiItem,.inspiPhoto{position:relative}
+.inspiOpen{display:block;width:100%;text-align:left}
+.inspiOpen img,.inspiSeries img,.inspiPhoto img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#1a2e49;box-shadow:0 6px 15px #0003}
+.inspiOpen span,.inspiPhoto span{display:block;text-transform:uppercase;letter-spacing:.14em;color:var(--ice);font:700 10px/1.5 DM,sans-serif;margin:10px 0 3px}
+.inspiOpen strong{display:block;font:400 clamp(21px,5.7vw,25px)/1.02 CG,serif;letter-spacing:-.02em}
+.inspiStar{position:absolute;right:0;top:0;width:44px;height:44px;isolation:isolate;color:white}
+.inspiStar:before{content:'';position:absolute;inset:5px;z-index:-1;background:#08162dbd;border-radius:50%;border:1px solid #fff4}
+.inspiStar .icon{width:18px;height:18px}
+.inspi [aria-pressed=true],.inspiPhoto [aria-pressed=true]{color:var(--gold)}
+.inspiStar[aria-pressed=true] .icon,#showStarred[aria-pressed=true] .icon{fill:currentColor}
+.inspiPhoto img{height:min(33dvh,350px);object-fit:contain;background:#051024}
+.inspiPhoto span{margin-bottom:0}
+.inspiPrompt{font:400 clamp(23px,6.3vw,30px)/1.06 CG,serif;color:#ffdfaf}
+.inspiActions button{padding:9px 5px;font-size:15px;gap:6px}
+.inspiActions svg{width:19px}
+.inspiSeries{margin-bottom:14px}
+.inspiSeries>div{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:10px 0}
+.inspiSeries img{border-radius:7px}
+.inspiSeries p{font-size:15px;color:var(--muted)}
+@media(max-width:729px){#inspiWall{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.inspiTitle{margin:0 0 10px}.inspiTop{margin-top:3px}}
+@media(max-width:355px){.inspiTop,.inspiTitle button,.inspiFilter select,.inspiTop span{font-size:12px}.inspiFilter select{padding-left:6px}.inspiActions button{font-size:13px}}

@@ -1,0 +1,143 @@
+
+.tuner input[type=range]{border:none;outline-offset:1px}
+.dayLabel{display:block;position:relative}.dayLabel #returnDay{max-width:100%;width:100%}#dayStamp{display:none}
+.spotTabs,.wholePhoto,.effectPhoto,.explainEffect{display:none}
+#depth summary .icon{display:none}
+.noteSide{grid-column:1;grid-row:3}
+@media(min-width:730px){.journal{grid-template-rows:auto auto 1fr}.journal .planSide{grid-row:1/4}.noteSide{align-content:start}.noteSide>small{font-size:.95rem}}
+@media(max-width:729px),(max-width:1040px) and (max-height:560px) and (orientation:landscape){
+body[data-page="Live"] main,body[data-page="Carnet"] main{padding-bottom:calc(var(--nav) + var(--bottom) + 18px)}
+.livegrid{margin:0;gap:14px}.livegrid .stack{gap:clamp(10px,1.8dvh,18px)}
+.livegrid .choice{display:grid;grid-template-columns:66px 1fr 44px;grid-template-rows:auto auto;gap:0 12px;border:0;padding:0}
+.effectPhoto{display:block;grid-area:1/1/3/2;width:66px;height:60px;object-fit:cover;border-radius:10px}
+.explainEffect{display:flex;grid-area:1/3/3/4;align-self:stretch;color:#bdd2f6}
+.livegrid .choice label{grid-area:1/2/2/3;align-self:end;font-size:.73rem;letter-spacing:.14em}
+.livegrid .choice select{grid-area:2/2/3/3;max-width:100%;width:100%;text-align:left;text-align-last:left;padding:1px 21px 2px 0;font-weight:700;font-size:1.04rem;min-height:33px;align-self:start;white-space:nowrap;text-overflow:ellipsis;background-position:right 2px center}
+.livegrid .choice+div{padding:clamp(7px,2dvh,20px) 2px 0;border-top:1px solid var(--softLine)}
+.speed strong{font:400 clamp(2.4rem,12vw,3.55rem)/1.28 DM;letter-spacing:-.04em;color:#ecf0ff}
+#speedTitle{font-size:.93rem;color:#becfe9}
+.speed button{color:#d2e2ff;background:#a5c4ff0d;border-color:#aec6f455}
+.livegrid .fields{gap:6px}.livegrid .fields label{background:#a9c5ff0d;border:1px solid #aac6ff30;font-size:.84rem;padding:8px 0 2px;border-radius:12px}
+.fields select,.fields input{font-size:clamp(1rem,4.4vw,1.19rem)!important;width:100%;border:0}
+.fields label:focus-within{border-color:#bdceff}
+#explain{font-size:.875rem;line-height:1.35;display:block;margin-top:-3px}
+.livegrid .sunrow{padding:10px 8px;gap:10px;border:1px solid #a7c7ff30;background:radial-gradient(ellipse at 30% 0%,#264167,#122440 90%);min-height:88px;border-radius:16px}
+.sunrow .dial{width:clamp(60px,19vw,84px)}.sunrow strong{line-height:1.2}.sunrow small{font-size:.81rem}.sunrow .icon{width:16px}
+.livegrid #depth{padding:0 12px;scroll-margin-top:12px;background:none;border:1px solid #b1caff35}
+#depth summary{display:flex;gap:8px;align-items:center;font-size:.92rem;min-height:55px;list-style:none}#depth summary::-webkit-details-marker{display:none}
+#depth summary:after{content:'';border:solid var(--ice);width:6px;height:6px;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 3px 4px auto;flex:none}
+#depth[open] summary:after{transform:rotate(225deg)}#depth[open]{padding-bottom:14px}
+#depth summary .icon{display:block;width:21px;color:var(--ice)}
+#focusSum{font-size:.84rem;white-space:nowrap;color:#c5dafa}
+.livegrid .tip,.livegrid>.stack:last-child>.txt{display:none}
+#sheet .tip{align-items:start;gap:13px}#sheet .tip img{width:30%;border:none;border-radius:9px}
+#sheet .tip p{line-height:1.5}.livegrid .btn{min-height:50px}
+body[data-page=Carnet] header,body[data-page=Live] header{margin-bottom:12px}
+.outingList{gap:14px}.outingList h2{font-size:1.9rem}
+.outingList .mini{padding:13px 0;border-color:var(--softLine);gap:12px}.mini img{flex:none}.outingList .mini img{width:26%;height:auto;aspect-ratio:1.15;border-radius:9px}
+.outingList .mini>span{display:grid;gap:4px}.outingList .mini strong{font-size:1.05rem}.outingList .mini .icon{color:var(--ice);width:20px}
+.outingList .row{gap:4px;background:#0712239e;padding:4px;border-radius:14px}.outingList .row button{min-height:42px;border:0;border-radius:11px;padding:8px}
+.outingList .row button.soft{background:none;color:#b1c4e1}
+.outingList .demoCover{position:relative;display:flex;align-items:end;isolation:isolate;overflow:hidden;border-radius:16px;padding:18px;border:1px solid #acc7ff2e;height:clamp(155px,26dvh,245px)}
+.outingList .demoCover img{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-position:50% 46%}
+.outingList .demoCover:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 8%,#06142a33 32%,#031124f5);z-index:-1}
+.demoCover small{color:#e2ebff}
+.outingList .demoCover strong{font:400 1.5rem/1.1 CG}.outingList .demoCover .icon{color:var(--gold);width:24px}
+.outing{gap:7px;position:relative}.outing>.between{margin-top:-10px;font-size:.88rem;color:#c3d6f1}
+.outing>.eyebrow{position:absolute;top:45px;left:10px;background:#071427c9;color:#fff;padding:6px 9px;border-radius:7px;font-size:.67rem;letter-spacing:.08em;z-index:1;pointer-events:none}
+.journal{grid-template-columns:minmax(0,1fr);gap:10px}.journal .photoSide{position:relative;grid-template-columns:1fr;gap:8px}
+.journal .big{height:clamp(98px,17dvh,180px);max-height:none;object-fit:cover;border:0;border-radius:14px;cursor:pointer}
+.journal .photoSide>.between{position:absolute;inset:auto 0 64px;padding:24px 12px 9px;background:linear-gradient(transparent,#030a19df);border-radius:0 0 14px 14px;pointer-events:none;align-items:end}
+.journal .photoSide h2{font-size:1.56rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.journal .photoSide>.between span{font-size:.88rem;color:#e5eeff}
+.journal .thumbs{height:56px;gap:9px;margin:0;padding:4px;position:relative;scrollbar-width:none}.journal .thumbs button{height:48px}.journal .thumbs img{width:60px;height:46px;border-radius:7px}
+.journal .thumbs button:not(.on){opacity:.7}.journal .thumbs .on img{outline:2px solid #c9daff}
+.spotTabs{display:flex;align-items:stretch;min-height:44px;background:#05122594;padding:3px;border-radius:13px;gap:3px}.spotTabs button{flex:1;min-height:38px;gap:6px;font-size:.9rem;color:var(--muted);border-radius:10px}
+.spotTabs button[aria-pressed=true]{background:#2c466e;color:#fff;font-weight:bold}.spotTabs .icon{width:17px}
+.journal .planSide,.journal .noteSide,.journal .placeSide{display:none;grid-column:auto;grid-row:auto}
+.journal[data-mode="Lumière"] .planSide,.journal[data-mode="Fiche"] .noteSide,.journal[data-mode="Carte"] .placeSide{display:grid}
+.wholePhoto{display:block;width:100%;max-height:55dvh;object-fit:contain;background:#041022;border-radius:8px}
+.noteSide,.placeSide{padding-top:5px}.placeSide .map{height:clamp(220px,41dvh,410px)}
+#horloge{background:none;border:none;padding:0;gap:8px}
+#horloge>.between:first-child{margin:0;min-height:32px}
+#horloge>.between .eyebrow{max-width:43%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.dayPicker{gap:6px}.dayLabel{flex:1;max-width:73%}#dayStamp{display:flex;align-items:center;justify-content:center;min-height:41px;border-radius:10px;border:1px solid #b9d1ff38;color:#ecf2ff;font-size:.88rem;background:#abcaff0a;white-space:nowrap}
+.dayLabel #returnDay{opacity:0;position:absolute;inset:0;cursor:pointer;width:100%;height:100%}
+.dayLabel #returnDay::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0}
+#tom{flex:1;max-width:30%;font-size:.9rem}
+#horloge .center{position:relative}#horloge .center small{display:none}
+#horloge #cadran{width:min(59vw,27dvh,244px);min-width:170px;max-width:76%}
+#horloge .quarter{height:0;position:relative;justify-content:space-between;align-items:center}
+#horloge .quarter button{position:absolute;bottom:calc(min(29.5vw,13.5dvh,122px) - 14px);width:19%;font-size:.83rem;padding:0 4px;text-align:center;line-height:1.2;border:none;color:#c7d9ff;background:none}
+#later{right:0}#earlier{left:0}
+#lightReport{padding:5px 12px;border:1px solid #b0ccff27;background:#132844}
+#lightReport svg{flex:0 0 68px;height:64px}#lightReport small{font-size:.85rem}
+#horloge #golden{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:2px;font-size:.9rem}#golden button:first-child{grid-column:1}#golden button{background:#ffc4730a;border-radius:9px}
+#horloge details summary{min-height:28px;display:list-item}
+#horloge details[open] summary{margin-bottom:8px}
+#horloge details{background:#11223f;border-color:#adcaff26}
+#horloge #keep{order:0}
+}
+@media(max-width:355px){#depth summary{font-size:.84rem;gap:5px}#depth summary .icon{display:none}.sunrow .icon{display:none}.livegrid .fields label{font-size:.77rem}.livegrid .fields select{font-size:.93rem!important}.spotTabs button{font-size:.84rem}.spotTabs .icon{width:15px}}
+@media(max-height:705px) and (max-width:729px){
+.livegrid .stack{gap:9px}.livegrid .choice+div{padding-top:7px}.livegrid .choice .effectPhoto{height:48px}.livegrid .fields label{padding-top:5px}.livegrid .speed strong{font-size:2.5rem}.livegrid .sunrow{min-height:76px;padding:7px}.livegrid #depth summary{min-height:47px}.livegrid{gap:10px}
+}
+@media(max-height:560px) and (orientation:landscape) and (max-width:1040px){
+main{max-width:none}.livegrid{grid-template-columns:1fr 1fr;gap:10px 16px}.livegrid>.stack{display:contents}.livegrid .choice,.livegrid .choice+div,.fields,#explain{grid-column:1}.livegrid .sunrow{grid-column:2;grid-row:1/3}.livegrid #depth{grid-column:2;grid-row:3}.livegrid>.stack>.btn{grid-column:2;grid-row:4}.livegrid .choice+div{padding-top:4px}.livegrid .speed strong{font-size:2.15rem}.speed button{height:40px;width:40px}.livegrid .effectPhoto{height:44px}.livegrid .choice{gap:0 9px}.livegrid .fields label{padding-top:3px}.livegrid .sunrow .dial{width:90px}
+.journal{grid-template-columns:.87fr 1.13fr;grid-template-rows:auto auto 1fr;gap:9px 18px}.journal .photoSide{grid-row:1;grid-column:1;position:static}.journal>.stack:first-child{position:relative;top:0}.journal .spotTabs{grid-row:2;grid-column:1}.journal .planSide,.journal .noteSide,.journal .placeSide{grid-column:2;grid-row:1/4}
+.journal .big{height:32dvh}.journal .placeSide .map{height:54dvh}
+}
+
+
+@media(max-height:560px) and (orientation:landscape) and (max-width:1040px){
+body[data-page=Live] header{margin-bottom:5px}
+body[data-page=Live] main{padding-bottom:calc(var(--nav) + var(--bottom) + 6px)}
+.livegrid{gap:7px 16px;align-items:start}
+.livegrid .sunrow{min-height:84px;align-self:center}
+.livegrid .sunrow .dial{width:clamp(62px,21dvh,90px)}
+.livegrid #depth summary{min-height:43px}.livegrid .fields label{padding-top:2px}.livegrid .fields select,.livegrid .fields input{min-height:34px}
+.livegrid .choice{grid-template-rows:17px 30px}.livegrid .speed{margin:0}.livegrid .choice+div{padding-top:1px}
+.livegrid>.stack>.btn{grid-row:4;align-self:start;min-height:42px;padding-block:6px;margin-top:-12px}
+.livegrid #explain{margin-top:0;font-size:.81rem}
+.livegrid .sunrow .icon{display:none}
+}
+@media(max-height:340px) and (orientation:landscape) and (max-width:1040px){
+.livegrid .fields label{font-size:.77rem}.livegrid .speed strong{font-size:1.9rem}
+.livegrid #speedTitle{font-size:.79rem}.livegrid .sunrow{padding-block:3px;min-height:73px}.livegrid #depth summary{font-size:.83rem}
+.livegrid #depth summary .icon{display:none}.livegrid .fields input,.livegrid .fields select{min-height:30px}
+.livegrid{gap:5px 12px}.livegrid>.stack>.btn{margin-top:-6px}
+}
+@media(max-width:729px) and (min-height:710px) and (orientation:portrait){
+.livegrid{gap:clamp(16px,2.4dvh,24px)}
+.livegrid .stack{gap:clamp(14px,2.45dvh,25px)}
+.livegrid .choice+div{padding-top:clamp(16px,3.2dvh,33px)}
+.livegrid .sunrow{padding:14px 10px}.livegrid .speed{padding-top:6px}.livegrid .speed strong{font-size:clamp(2.5rem,13vw,4.1rem)}
+}
+@media(max-width:729px){
+#horloge .quarter button{border:0;background:transparent;box-shadow:none;padding-inline:0}
+#horloge #golden{grid-template-columns:repeat(2,minmax(0,1fr));text-align:start;font-weight:600}
+#horloge #golden button{padding-inline:3px;font-size:.89rem}
+#horloge .center #cadran{width:min(56vw,26dvh,244px);min-width:min(164px,54vw)}
+#horloge .quarter button{bottom:calc(min(28vw,13dvh,122px) - 14px)}
+}
+@media(max-height:610px) and (orientation:portrait){
+.livegrid .choice{grid-template-columns:50px 1fr 44px}.livegrid .choice .effectPhoto{width:50px}.livegrid .stack{gap:7px}
+.livegrid .speed strong{font-size:2.1rem}.livegrid .sunrow{gap:8px;min-height:68px;padding-block:6px}.livegrid .sunrow .dial{width:53px}
+.livegrid #depth summary{min-height:43px}.livegrid .btn{min-height:44px;padding-block:8px}
+.livegrid .fields label{padding-top:4px}.livegrid .fields select,.livegrid .fields input{min-height:33px}.livegrid #explain{font-size:.81rem}
+}
+@media(max-height:485px) and (max-width:729px) and (orientation:portrait){
+.phoneStudio{--tools:46px;--modes:133px;--bar:42px}.phoneStudio .toolTabs button{gap:1px}
+}
+@media(max-width:729px),(max-width:1040px) and (max-height:560px) and (orientation:landscape){
+.phoneStudio .tools button:first-child{color:#c3d9ff}
+.phoneStudio .layerRow button:last-child{color:#fea892}
+.phoneStudio .swatches button{position:relative}
+.phoneStudio .swatches button:before{content:'';position:absolute;inset:-6px -3px}
+#knobs[data-tool-panel="Calque"] .layerBtn{align-self:center}
+#horloge .dayLabel:focus-within{outline:2px solid #aac6ff;border-radius:10px}
+#horloge .dayLabel input{appearance:none;min-width:0}
+#horloge .map{height:clamp(170px,32dvh,320px)}
+.livegrid .tip .print{border:none}.phoneStudio .tools #before[aria-pressed=true]{color:#102740;background:#b8d1ff}
+}
+

@@ -1,0 +1,12 @@
+{
+ "name":"Imaginarium · Carnet photo",
+ "short_name":"Imaginarium",
+ "description":"Atelier de création, assistant photo et carnet de lumière.",
+ "lang":"fr","id":"./","start_url":"./?accueil=1","scope":"./",
+ "theme_color":"#0b1c37","background_color":"#08172f","display":"standalone",
+ "icons":[
+  {"src":"papillon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+  {"src":"papillon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+  {"src":"papillon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+ ]
+}
